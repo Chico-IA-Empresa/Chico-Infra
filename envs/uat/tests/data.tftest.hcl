@@ -48,3 +48,35 @@ run "explicit_key_wins" {
     error_message = "data_key_arn explícito dispensa a chave do root."
   }
 }
+run "cache_rbac_feeds_the_api_redis_url_secret" {
+  command = plan
+  variables {
+    foundation_enabled = true
+    rds_enabled        = false
+    cache_enabled      = true
+    valkey_version     = "8.2"
+    data_key_arn       = "arn:aws:kms:sa-east-1:123456789012:key/explicit-test-only"
+    secret_names       = ["api/REDIS_URL"]
+    cache_app_users = {
+      "chico-api" = { access_string = "on ~* &* +@all -@admin", url_secret = "api/REDIS_URL" }
+    }
+  }
+  override_resource {
+    target          = module.app_stack.aws_kms_key.this
+    override_during = plan
+    values          = { arn = "arn:aws:kms:sa-east-1:123456789012:key/stack-key" }
+  }
+  override_resource {
+    target          = module.configuration[0].aws_secretsmanager_secret.this["api/REDIS_URL"]
+    override_during = plan
+    values          = { arn = "arn:aws:secretsmanager:sa-east-1:123456789012:secret:chico/uat/api/REDIS_URL-AbCdEf" }
+  }
+  assert {
+    condition     = module.data[0].cache_url_secret_ids["chico-api"] == "arn:aws:secretsmanager:sa-east-1:123456789012:secret:chico/uat/api/REDIS_URL-AbCdEf"
+    error_message = "A REDIS_URL do usuário chico-api vai para o segredo api/REDIS_URL da configuração."
+  }
+  assert {
+    condition     = length(module.data) == 1 && length(module.configuration) == 1
+    error_message = "Cache ligado com RBAC gerenciado sobe o módulo data junto com o segredo api/REDIS_URL."
+  }
+}
