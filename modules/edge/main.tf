@@ -174,7 +174,7 @@ resource "aws_acm_certificate_validation" "this" {
 resource "aws_wafv2_web_acl" "this" {
   count       = var.waf_enabled ? 1 : 0
   name        = local.name
-  description = "Borda da API ${var.env} (ENT-03), modo ${var.waf_mode}"
+  description = "Borda da API ${var.env} - ENT-03 - modo ${var.waf_mode}" # a AWS só aceita letras, dígitos, espaço e + = : # @ / - , . (sem parênteses)
   scope       = "REGIONAL"
   tags        = { Name = local.name, task = "ENT-03", waf_mode = var.waf_mode }
 
