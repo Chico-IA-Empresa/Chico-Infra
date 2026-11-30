@@ -82,8 +82,8 @@ variable "cache_user_group_ids" {
   type    = set(string)
   default = []
   validation {
-    condition     = !var.cache_enabled || length(var.cache_user_group_ids) > 0
-    error_message = "Grupo RBAC revisado obrigatório, com credenciais injetadas fora do state."
+    condition     = !var.cache_enabled || length(var.cache_user_group_ids) > 0 || length(var.cache_app_users) > 0
+    error_message = "Grupo RBAC obrigatório: revisado de fora (cache_user_group_ids) ou gerenciado com senha write-only (cache_app_users, cache_rbac.tf)."
   }
 }
 variable "sanitized_snapshot_arn" {
@@ -208,7 +208,7 @@ resource "aws_elasticache_replication_group" "this" {
   kms_key_id                  = var.data_key_arn
   transit_encryption_enabled  = true
   transit_encryption_mode     = "required"
-  user_group_ids              = var.cache_user_group_ids
+  user_group_ids              = local.cache_user_groups
   port                        = 6379
   apply_immediately           = false
 }
