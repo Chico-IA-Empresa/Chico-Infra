@@ -73,6 +73,11 @@ run "waf_starts_in_count" {
     error_message = "WAF regional deve existir quando ligado."
   }
   assert {
+    # Padrão da AWS para a descrição da web ACL (CreateWebACL recusa com ValidationException).
+    condition     = can(regex("^[\\w+=:#@/\\-,.][\\w+=:#@/\\-,.\\s]+[\\w+=:#@/\\-,.]$",aws_wafv2_web_acl.this[0].description))
+    error_message = "Descrição da web ACL fora do padrão aceito pela AWS (sem parênteses nem acentos)."
+  }
+  assert {
     condition = alltrue([
       for r in aws_wafv2_web_acl.this[0].rule :
       (length(r.override_action) > 0 ? length(r.override_action[0].count) == 1 && length(r.override_action[0].none) == 0 : length(r.action[0].count) == 1 && length(r.action[0].block) == 0)
