@@ -1,4 +1,7 @@
 mock_provider "aws" {
+  alias = "us_east_1"
+}
+mock_provider "aws" {
   mock_data "aws_ami" { defaults = { architecture = "arm64", state = "available", name = "al2023-ami-ecs-hvm-2023.0.20251101-kernel-6.1-arm64" } }
 }
 variables {
@@ -78,5 +81,34 @@ run "cache_rbac_feeds_the_api_redis_url_secret" {
   assert {
     condition     = length(module.data) == 1 && length(module.configuration) == 1
     error_message = "Cache ligado com RBAC gerenciado sobe o módulo data junto com o segredo api/REDIS_URL."
+  }
+}
+
+run "app_sites_get_us_east_1_certificate_and_static_site" {
+  command = plan
+  variables {
+    app_sites = { bonus = "bonus.example.invalid", cash = "cash.example.invalid" }
+  }
+  override_resource {
+    target          = aws_acm_certificate_validation.app_site["bonus"]
+    override_during = plan
+    values          = { certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-00000000b0b0" }
+  }
+  override_resource {
+    target          = aws_acm_certificate_validation.app_site["cash"]
+    override_during = plan
+    values          = { certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-00000000ca5e" }
+  }
+  assert {
+    condition     = length(module.app_site) == 2 && aws_acm_certificate.app_site["bonus"].domain_name == "bonus.example.invalid"
+    error_message = "Cada site ganha certificado próprio e um módulo static-site."
+  }
+}
+
+run "no_app_sites_by_default" {
+  command = plan
+  assert {
+    condition     = length(module.app_site) == 0 && length(aws_acm_certificate.app_site) == 0
+    error_message = "Sem app_sites, nada de CloudFront nem certificado em us-east-1."
   }
 }

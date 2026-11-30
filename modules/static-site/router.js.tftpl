@@ -1,0 +1,19 @@
+// CloudFront Function (viewer-request), gerada por modules/static-site.
+var REDIRECTS = ${redirect_paths};
+
+function handler(event) {
+  var request = event.request;
+  var uri = request.uri;
+  var bare = uri.length > 1 && uri.charAt(uri.length - 1) === '/' ? uri.slice(0, -1) : uri;
+
+  if (REDIRECTS.indexOf(bare) !== -1) {
+    return { statusCode: 302, statusDescription: 'Found', headers: { location: { value: '/' } } };
+  }
+
+  // Sem extensão = rota do app (expo-router resolve no navegador).
+  var last = uri.substring(uri.lastIndexOf('/') + 1);
+  if (last.indexOf('.') === -1) {
+    request.uri = '/index.html';
+  }
+  return request;
+}

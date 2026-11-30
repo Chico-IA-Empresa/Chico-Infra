@@ -1,6 +1,9 @@
 # Ligação do root com modules/app-stack. O comportamento de cada bloco
 # (foundation, API, workers, segredos) é testado no próprio módulo.
 mock_provider "aws" {
+  alias = "us_east_1"
+}
+mock_provider "aws" {
   mock_data "aws_ami" { defaults = { architecture = "arm64", state = "available", name = "al2023-ami-ecs-hvm-2023.0.20251101-kernel-6.1-arm64" } }
 }
 variables {
