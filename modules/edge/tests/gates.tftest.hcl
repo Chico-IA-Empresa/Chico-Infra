@@ -74,7 +74,7 @@ run "waf_starts_in_count" {
   }
   assert {
     # Padrão da AWS para a descrição da web ACL (CreateWebACL recusa com ValidationException).
-    condition     = can(regex("^[\\w+=:#@/\\-,.][\\w+=:#@/\\-,.\\s]+[\\w+=:#@/\\-,.]$",aws_wafv2_web_acl.this[0].description))
+    condition     = can(regex("^[\\w+=:#@/\\-,.][\\w+=:#@/\\-,.\\s]+[\\w+=:#@/\\-,.]$", aws_wafv2_web_acl.this[0].description))
     error_message = "Descrição da web ACL fora do padrão aceito pela AWS (sem parênteses nem acentos)."
   }
   assert {
