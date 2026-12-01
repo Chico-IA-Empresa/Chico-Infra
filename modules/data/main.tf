@@ -104,10 +104,10 @@ resource "aws_db_parameter_group" "this" {
   count  = var.rds_enabled ? 1 : 0
   name   = "chico-${var.env}-postgres16"
   family = "postgres16"
-  parameter {
-    name  = "rds.force_ssl"
-    value = "1"
-  }
+  # `rds.force_ssl` NÃO é declarado aqui de propósito. No postgres16 o RDS já
+  # entrega o parâmetro com valor 1 e origem "system"; declará-lo faz o provider
+  # ver "pending-reboot" na conta e propor a mesma mudança em todo plan (drift
+  # perpétuo, 2026-11-30). TLS obrigatório continua valendo pelo default da AWS.
   parameter {
     name         = "shared_preload_libraries"
     value        = "pg_stat_statements"
