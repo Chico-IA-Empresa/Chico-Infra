@@ -87,17 +87,18 @@ locals {
   # (AWS-018/020/022/023). O prazo fica abaixo da cadência de cada um, para um
   # disparo nunca encostar no próximo; parar no prazo sai com 3 e retoma depois.
   jobs = {
-    post-match-stats   = { command = ["python", "./workers/sofascore_post_match_statistics_worker.py", "--max-runtime-seconds", "780"], cpu = 256, memory = 512 }
-    lineups            = { command = ["python", "./workers/sofascore_lineups_worker.py", "--max-runtime-seconds", "1080"], cpu = 256, memory = 512 }
-    match-list         = { command = ["python", "./workers/sofascore_match_list_worker.py", "--max-runtime-seconds", "1500"], cpu = 256, memory = 512 }
-    standings          = { command = ["python", "./workers/sofascore_standings_worker.py", "--max-runtime-seconds", "3600"], cpu = 256, memory = 512 }
-    team-stats         = { command = ["python", "./workers/sofascore_team_statistics_worker.py", "--max-runtime-seconds", "3600"], cpu = 256, memory = 512 }
-    round-matches      = { command = ["python", "./workers/sofascore_round_matches_worker.py", "--max-runtime-seconds", "3600"], cpu = 256, memory = 512 }
-    match-analysis     = { command = ["python", "./workers/worker_match_analysis.py", "--run-once", "--max-runtime-seconds", "3600"], cpu = 512, memory = 1024 }
-    league-reports     = { command = ["python", "./workers/worker_league_reports.py", "--run-once", "--max-runtime-seconds", "3600"], cpu = 512, memory = 1024 }
-    odds-history-purge = { command = ["python", "./workers/worker_odds_history_purge.py", "--max-runtime-seconds", "900"], cpu = 256, memory = 512 }
-    account-deletions  = { command = ["python", "./scripts/process_account_deletions.py", "--max-runtime-seconds", "600"], cpu = 256, memory = 512 }
-    data-freshness     = { command = ["python", "./workers/worker_data_freshness.py", "--max-runtime-seconds", "120"], cpu = 256, memory = 512 }
+    post-match-stats        = { command = ["python", "./workers/sofascore_post_match_statistics_worker.py", "--max-runtime-seconds", "780"], cpu = 256, memory = 512 }
+    lineups                 = { command = ["python", "./workers/sofascore_lineups_worker.py", "--max-runtime-seconds", "1080"], cpu = 256, memory = 512 }
+    match-list              = { command = ["python", "./workers/sofascore_match_list_worker.py", "--max-runtime-seconds", "1500"], cpu = 256, memory = 512 }
+    standings               = { command = ["python", "./workers/sofascore_standings_worker.py", "--max-runtime-seconds", "3600"], cpu = 256, memory = 512 }
+    team-stats              = { command = ["python", "./workers/sofascore_team_statistics_worker.py", "--max-runtime-seconds", "3600"], cpu = 256, memory = 512 }
+    round-matches           = { command = ["python", "./workers/sofascore_round_matches_worker.py", "--max-runtime-seconds", "3600"], cpu = 256, memory = 512 }
+    match-analysis          = { command = ["python", "./workers/worker_match_analysis.py", "--run-once", "--max-runtime-seconds", "3600"], cpu = 512, memory = 1024 }
+    league-reports          = { command = ["python", "./workers/worker_league_reports.py", "--run-once", "--max-runtime-seconds", "3600"], cpu = 512, memory = 1024 }
+    odds-history-purge      = { command = ["python", "./workers/worker_odds_history_purge.py", "--max-runtime-seconds", "900"], cpu = 256, memory = 512 }
+    deposit-proof-retention = { command = ["python", "./workers/worker_deposit_proof_retention.py", "--max-runtime-seconds", "900"], cpu = 256, memory = 512 }
+    account-deletions       = { command = ["python", "./scripts/process_account_deletions.py", "--max-runtime-seconds", "600"], cpu = 256, memory = 512 }
+    data-freshness          = { command = ["python", "./workers/worker_data_freshness.py", "--max-runtime-seconds", "120"], cpu = 256, memory = 512 }
   }
 
   consumers = concat(keys(local.services), keys(local.jobs))

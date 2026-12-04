@@ -42,7 +42,7 @@ locals {
 
   # Mesma lista do modules/workers: um papel de task POR consumidor.
   services  = ["odds-bsd", "odds-surebetting", "telegram-update"]
-  jobs      = ["post-match-stats", "lineups", "match-list", "standings", "team-stats", "round-matches", "match-analysis", "league-reports", "odds-history-purge", "account-deletions", "data-freshness"]
+  jobs      = ["post-match-stats", "lineups", "match-list", "standings", "team-stats", "round-matches", "match-analysis", "league-reports", "odds-history-purge", "deposit-proof-retention", "account-deletions", "data-freshness"]
   consumers = concat(local.services, local.jobs)
 
   # ARNs montados pelo nome (e não lidos dos recursos) para as políticas já

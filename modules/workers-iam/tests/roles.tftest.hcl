@@ -7,11 +7,11 @@ variables {
 run "one_task_role_per_consumer_without_permissions" {
   command = plan
   assert {
-    condition     = length(aws_iam_role.task) == 14 && alltrue([for role in aws_iam_role.task : role.path == "/chico/uat/" && startswith(role.name, "chico-uat-")])
-    error_message = "Catorze consumidores (3 contínuos + 11 jobs), cada um com papel próprio no path do ambiente."
+    condition     = length(aws_iam_role.task) == 15 && alltrue([for role in aws_iam_role.task : role.path == "/chico/uat/" && startswith(role.name, "chico-uat-")])
+    error_message = "Quinze consumidores (3 contínuos + 12 jobs), cada um com papel próprio no path do ambiente."
   }
   assert {
-    condition     = length(output.task_role_arns) == 14 && output.task_role_arns["data-freshness"] == "arn:aws:iam::123456789012:role/chico/uat/chico-uat-data-freshness" && output.task_role_arns["odds-bsd"] == "arn:aws:iam::123456789012:role/chico/uat/chico-uat-odds-bsd"
+    condition     = length(output.task_role_arns) == 15 && output.task_role_arns["data-freshness"] == "arn:aws:iam::123456789012:role/chico/uat/chico-uat-data-freshness" && output.task_role_arns["odds-bsd"] == "arn:aws:iam::123456789012:role/chico/uat/chico-uat-odds-bsd"
     error_message = "O mapa de papéis cobre todos os consumidores que o modules/workers exige."
   }
   assert {
@@ -41,8 +41,8 @@ run "execution_role_reads_only_what_it_was_given" {
 run "scheduler_runs_only_jobs_and_passes_only_job_roles" {
   command = plan
   assert {
-    condition     = length(one([for statement in jsondecode(aws_iam_role_policy.scheduler.policy).Statement : statement.Resource if statement.Sid == "RunJobTasksOnWorkersCluster"])) == 11
-    error_message = "RunTask só nas famílias dos onze jobs."
+    condition     = length(one([for statement in jsondecode(aws_iam_role_policy.scheduler.policy).Statement : statement.Resource if statement.Sid == "RunJobTasksOnWorkersCluster"])) == 12
+    error_message = "RunTask só nas famílias dos doze jobs."
   }
   assert {
     condition     = one([for statement in jsondecode(aws_iam_role_policy.scheduler.policy).Statement : statement.Condition.ArnEquals["ecs:cluster"] if statement.Sid == "RunJobTasksOnWorkersCluster"]) == "arn:aws:ecs:sa-east-1:123456789012:cluster/chico-uat-workers"
