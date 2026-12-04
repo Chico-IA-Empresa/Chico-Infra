@@ -36,7 +36,7 @@ run "workers_wired_but_nothing_runs" {
     error_message = "Com as duas chaves, papéis, cluster e schedules entram juntos."
   }
   assert {
-    condition     = length(module.workers_iam[0].task_role_arns) == 14 && module.workers_iam[0].task_role_arns["data-freshness"] == "arn:aws:iam::123456789012:role/chico/uat/chico-uat-data-freshness"
+    condition     = length(module.workers_iam[0].task_role_arns) == 15 && module.workers_iam[0].task_role_arns["data-freshness"] == "arn:aws:iam::123456789012:role/chico/uat/chico-uat-data-freshness"
     error_message = "Um papel por consumidor, no formato que o modules/workers recebe."
   }
   assert {
@@ -44,7 +44,7 @@ run "workers_wired_but_nothing_runs" {
     error_message = "Os três contínuos do ambiente."
   }
   assert {
-    condition     = length(module.schedules[0].schedule_names) == 11
+    condition     = length(module.schedules[0].schedule_names) == 12
     error_message = "Onze schedules, ligados às task definitions do modules/workers."
   }
 }

@@ -11,20 +11,21 @@ variables {
   execution_role_arn     = "arn:aws:iam::123456789012:role/chico/uat/workers-execution"
   logs_key_arn           = "arn:aws:kms:sa-east-1:123456789012:key/test-only"
   task_role_arns = {
-    odds-bsd           = "arn:aws:iam::123456789012:role/chico/uat/odds-bsd"
-    odds-surebetting   = "arn:aws:iam::123456789012:role/chico/uat/odds-surebetting"
-    telegram-update    = "arn:aws:iam::123456789012:role/chico/uat/telegram-update"
-    post-match-stats   = "arn:aws:iam::123456789012:role/chico/uat/post-match-stats"
-    lineups            = "arn:aws:iam::123456789012:role/chico/uat/lineups"
-    match-list         = "arn:aws:iam::123456789012:role/chico/uat/match-list"
-    standings          = "arn:aws:iam::123456789012:role/chico/uat/standings"
-    team-stats         = "arn:aws:iam::123456789012:role/chico/uat/team-stats"
-    round-matches      = "arn:aws:iam::123456789012:role/chico/uat/round-matches"
-    match-analysis     = "arn:aws:iam::123456789012:role/chico/uat/match-analysis"
-    league-reports     = "arn:aws:iam::123456789012:role/chico/uat/league-reports"
-    odds-history-purge = "arn:aws:iam::123456789012:role/chico/uat/odds-history-purge"
-    account-deletions  = "arn:aws:iam::123456789012:role/chico/uat/account-deletions"
-    data-freshness     = "arn:aws:iam::123456789012:role/chico/uat/data-freshness"
+    odds-bsd                = "arn:aws:iam::123456789012:role/chico/uat/odds-bsd"
+    odds-surebetting        = "arn:aws:iam::123456789012:role/chico/uat/odds-surebetting"
+    telegram-update         = "arn:aws:iam::123456789012:role/chico/uat/telegram-update"
+    post-match-stats        = "arn:aws:iam::123456789012:role/chico/uat/post-match-stats"
+    lineups                 = "arn:aws:iam::123456789012:role/chico/uat/lineups"
+    match-list              = "arn:aws:iam::123456789012:role/chico/uat/match-list"
+    standings               = "arn:aws:iam::123456789012:role/chico/uat/standings"
+    team-stats              = "arn:aws:iam::123456789012:role/chico/uat/team-stats"
+    round-matches           = "arn:aws:iam::123456789012:role/chico/uat/round-matches"
+    match-analysis          = "arn:aws:iam::123456789012:role/chico/uat/match-analysis"
+    league-reports          = "arn:aws:iam::123456789012:role/chico/uat/league-reports"
+    odds-history-purge      = "arn:aws:iam::123456789012:role/chico/uat/odds-history-purge"
+    deposit-proof-retention = "arn:aws:iam::123456789012:role/chico/uat/deposit-proof-retention"
+    account-deletions       = "arn:aws:iam::123456789012:role/chico/uat/account-deletions"
+    data-freshness          = "arn:aws:iam::123456789012:role/chico/uat/data-freshness"
   }
 }
 run "continuous_services_stopped_with_leader_handover" {
@@ -69,11 +70,11 @@ run "host_is_arm64_imdsv2_encrypted_in_one_az" {
     error_message = "Host registra no cluster certo e respeita o stopTimeout dos contínuos."
   }
 }
-run "eleven_jobs_match_the_schedule_contract" {
+run "twelve_jobs_match_the_schedule_contract" {
   command = plan
   assert {
-    condition     = length(aws_ecs_task_definition.job) == 11 && alltrue([for definition in aws_ecs_task_definition.job : contains(definition.requires_compatibilities, "FARGATE") && definition.runtime_platform[0].cpu_architecture == "ARM64"])
-    error_message = "Os onze jobs do modules/schedules, em Fargate ARM64."
+    condition     = length(aws_ecs_task_definition.job) == 12 && alltrue([for definition in aws_ecs_task_definition.job : contains(definition.requires_compatibilities, "FARGATE") && definition.runtime_platform[0].cpu_architecture == "ARM64"])
+    error_message = "Os doze jobs do modules/schedules, em Fargate ARM64."
   }
   assert {
     condition     = alltrue([for job, definition in aws_ecs_task_definition.job : can(regex("^chico-(uat|prod)-[a-z0-9-]+$", definition.family)) && definition.family == "chico-uat-${job}"])
