@@ -42,23 +42,26 @@ variable "alarm_topic_arns" {
 #   match-analysis 05:00/17:00 (LLM, trava própria)
 #   league-reports 06:00, o mesmo horário do laço da VPS hoje (decisão W4)
 #   odds-history-purge 03:20, menor tráfego (WORK-03a)
+#   deposit-proof-retention 03:25, apaga a imagem dos comprovantes de depósito
+#   revisados há mais de 90 dias (LGPD; trava própria, fora das marcas SofaScore)
 #   account-deletions de hora em hora no minuto 12 (ENT-02)
 #   data-freshness :04 :19 :34 :49 — só leitura, trava própria, fora das
 #   marcas SofaScore para não medir no meio de uma escrita (WORK-03a)
 locals {
   timezone = "America/Sao_Paulo"
   cadence = {
-    post-match-stats   = "cron(0/15 * * * ? *)"
-    lineups            = "cron(7/20 * * * ? *)"
-    match-list         = "cron(21/30 * * * ? *)"
-    standings          = "cron(38 3,15 * * ? *)"
-    team-stats         = "cron(38 4,16 * * ? *)"
-    round-matches      = "cron(3 5 * * ? *)"
-    match-analysis     = "cron(0 5,17 * * ? *)"
-    league-reports     = "cron(0 6 * * ? *)"
-    odds-history-purge = "cron(20 3 * * ? *)"
-    account-deletions  = "cron(12 * * * ? *)"
-    data-freshness     = "cron(4/15 * * * ? *)"
+    post-match-stats        = "cron(0/15 * * * ? *)"
+    lineups                 = "cron(7/20 * * * ? *)"
+    match-list              = "cron(21/30 * * * ? *)"
+    standings               = "cron(38 3,15 * * ? *)"
+    team-stats              = "cron(38 4,16 * * ? *)"
+    round-matches           = "cron(3 5 * * ? *)"
+    match-analysis          = "cron(0 5,17 * * ? *)"
+    league-reports          = "cron(0 6 * * ? *)"
+    odds-history-purge      = "cron(20 3 * * ? *)"
+    deposit-proof-retention = "cron(25 3 * * ? *)"
+    account-deletions       = "cron(12 * * * ? *)"
+    data-freshness          = "cron(4/15 * * * ? *)"
   }
   # O envio para a DLQ é feito com o papel de execução do Scheduler, então a
   # permissão vai no papel de `target_role_arn` (nome = último segmento do ARN).
