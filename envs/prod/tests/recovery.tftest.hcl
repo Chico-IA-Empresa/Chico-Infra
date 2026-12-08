@@ -33,7 +33,7 @@ variables {
 run "all_resources_default_off" {
   command = plan
   assert {
-    condition     = length(module.data) == 0 && length(module.recovery_foundation) == 0 && length(module.rds_importer) == 0 && length(aws_db_instance.recovery_proof) == 0
+    condition     = length(module.data) == 0 && length(module.recovery_foundation) == 0 && length(module.rds_importer) == 0 && length(module.db_probe) == 0 && length(aws_db_instance.recovery_proof) == 0
     error_message = "Defaults must not create a database, key, store, importer or proof instance."
   }
 }
