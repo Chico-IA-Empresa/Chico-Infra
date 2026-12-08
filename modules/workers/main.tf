@@ -89,7 +89,7 @@ locals {
   jobs = {
     post-match-stats        = { command = ["python", "./workers/sofascore_post_match_statistics_worker.py", "--max-runtime-seconds", "780"], cpu = 256, memory = 512 }
     lineups                 = { command = ["python", "./workers/sofascore_lineups_worker.py", "--max-runtime-seconds", "1080"], cpu = 256, memory = 512 }
-    match-list              = { command = ["python", "./workers/sofascore_match_list_worker.py", "--max-runtime-seconds", "1500"], cpu = 256, memory = 512 }
+    match-list              = { command = ["python", "./workers/sofascore_match_list_worker.py", "--max-runtime-seconds", "1500"], cpu = 256, memory = 1024 }
     standings               = { command = ["python", "./workers/sofascore_standings_worker.py", "--max-runtime-seconds", "3600"], cpu = 256, memory = 512 }
     team-stats              = { command = ["python", "./workers/sofascore_team_statistics_worker.py", "--max-runtime-seconds", "3600"], cpu = 256, memory = 512 }
     round-matches           = { command = ["python", "./workers/sofascore_round_matches_worker.py", "--max-runtime-seconds", "3600"], cpu = 256, memory = 512 }
