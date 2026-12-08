@@ -20,12 +20,14 @@ variable "key_arn" {
     error_message = "Only the target account's explicit Prod CMK is allowed."
   }
 }
-variable "secret_arn" {
-  description = "Exactly one Secrets Manager secret. Prefer the chico_app role secret over the RDS master."
-  type        = string
+variable "secret_arns" {
+  description = "One or two explicit secrets. Steady state: only the read-only probe role secret. Bootstrap window: that secret plus the RDS master, used once to create the role."
+  type        = set(string)
   validation {
-    condition     = startswith(var.secret_arn, "arn:aws:secretsmanager:sa-east-1:${var.account_id}:secret:")
-    error_message = "One explicit secret of the target account is required."
+    condition = length(var.secret_arns) >= 1 && length(var.secret_arns) <= 2 && alltrue([
+      for arn in var.secret_arns : startswith(arn, "arn:aws:secretsmanager:sa-east-1:${var.account_id}:secret:")
+    ])
+    error_message = "One or two explicit secrets of the target account are required."
   }
 }
 variable "not_before_utc" { type = string }
@@ -70,10 +72,10 @@ locals {
         Condition = local.lease
       },
       {
-        Sid       = "ResolveOnlyTheNamedSecret"
+        Sid       = "ResolveOnlyTheNamedSecrets"
         Effect    = "Allow"
         Action    = ["secretsmanager:GetSecretValue"]
-        Resource  = var.secret_arn
+        Resource  = sort(tolist(var.secret_arns))
         Condition = local.lease
       },
       {

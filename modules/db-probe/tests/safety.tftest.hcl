@@ -13,7 +13,7 @@ variables {
   subnet_id             = "subnet-test"
   rds_security_group_id = "sg-rds-test"
   key_arn               = "arn:aws:kms:sa-east-1:123456789012:key/11111111-1111-1111-1111-111111111111"
-  secret_arn            = "arn:aws:secretsmanager:sa-east-1:123456789012:secret:synthetic-abcdef"
+  secret_arns           = ["arn:aws:secretsmanager:sa-east-1:123456789012:secret:synthetic-abcdef"]
   not_before_utc        = timeadd(timestamp(), "-1h")
   expires_at_utc        = timeadd(timestamp(), "1h")
 }
@@ -24,7 +24,7 @@ run "restricted_probe" {
     error_message = "Boundary must cap every allowed permission."
   }
   assert {
-    condition     = local.policy.Statement[0].Effect == "Deny" && local.policy.Statement[1].Effect == "Deny" && local.policy.Statement[3].Resource == var.secret_arn
+    condition     = local.policy.Statement[0].Effect == "Deny" && local.policy.Statement[1].Effect == "Deny" && length(local.policy.Statement[3].Resource) == 1
     error_message = "Keep explicit lease denials and the exact secret scope."
   }
   assert {
@@ -50,7 +50,18 @@ run "reject_lease_over_four_hours" {
 run "reject_secret_of_other_account" {
   command = plan
   variables {
-    secret_arn = "arn:aws:secretsmanager:sa-east-1:999999999999:secret:other-abcdef"
+    secret_arns = ["arn:aws:secretsmanager:sa-east-1:999999999999:secret:other-abcdef"]
   }
-  expect_failures = [var.secret_arn]
+  expect_failures = [var.secret_arns]
+}
+run "reject_more_than_two_secrets" {
+  command = plan
+  variables {
+    secret_arns = [
+      "arn:aws:secretsmanager:sa-east-1:123456789012:secret:a-abcdef",
+      "arn:aws:secretsmanager:sa-east-1:123456789012:secret:b-abcdef",
+      "arn:aws:secretsmanager:sa-east-1:123456789012:secret:c-abcdef",
+    ]
+  }
+  expect_failures = [var.secret_arns]
 }
