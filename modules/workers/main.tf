@@ -301,9 +301,15 @@ resource "aws_ecs_service" "service" {
   }
 }
 
+# skip_destroy: a revisão anterior continua ACTIVE quando uma nova é registrada.
+# Sem isso o apply desregistrava a revisão antiga ANTES do UpdateSchedule, e o
+# disparo que caía nessa janela falhava com "TaskDefinition is inactive" e ia
+# para a DLQ (01/12 14:47 UTC lineups; 04/12 19:49 UTC data-freshness).
+# Revisão ACTIVE a mais não custa nada; o schedule passa a apontar para a nova.
 resource "aws_ecs_task_definition" "job" {
   for_each                 = local.jobs
   family                   = "chico-${var.env}-${each.key}"
+  skip_destroy             = true
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"
   cpu                      = tostring(each.value.cpu)

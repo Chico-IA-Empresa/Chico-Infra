@@ -166,3 +166,10 @@ run "reject_zero_partial_threshold" {
   variables { partial_alarm_threshold = 0 }
   expect_failures = [var.partial_alarm_threshold]
 }
+run "job_revisions_stay_active_during_deploy" {
+  command = plan
+  assert {
+    condition     = length(aws_ecs_task_definition.job) > 0 && alltrue([for definition in aws_ecs_task_definition.job : definition.skip_destroy])
+    error_message = "Revisão antiga do job tem que seguir ACTIVE: o apply desregistrava antes do UpdateSchedule e o disparo da janela ia para a DLQ."
+  }
+}
