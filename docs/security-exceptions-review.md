@@ -16,7 +16,7 @@ Checkov 3.3.29 apresenta alguns recursos condicionais Dev pelo endereço do bloc
 | CKV_AWS_112 | Exceção exclusiva do documento Session Dev: TLS padrão cifra o trânsito; logs usam CMK. O check exige a segunda camada opcional `kmsKeyId`, que não integra o contrato atual. Não declarar essa camada habilitada; seleção efetiva do documento e entrega cifrada continuam gates AWS. |
 | CKV_AWS_126 | CPU/status usam coleta padrão de cinco minutos. Memória, disco e frescor de backup têm coletores e timers próprios. Detailed monitoring pago não foi acrescentado. |
 | CKV_AWS_260 | Porta 80 serve ao ACME/redirect do edge, conforme R08. Somente 80/443 públicas; redirect real ainda deve ser demonstrado. |
-| CKV_AWS_136 | Registry usa AES256, tags imutáveis e digests. CMK para ECR não foi exigida; keys de secrets e CloudWatch permanecem CMK. |
+| CKV_AWS_136 | Registry usa AES256, tags imutáveis e digests. CMK para ECR não foi exigida; keys de secrets e CloudWatch permanecem CMK. Em 09/12/2026 o mesmo vale para `chico-dev-postgres` e `chico-dev-caddy` (imagens da fixture Dev, só por digest revisado), registrado como Repository owner review com o mesmo vencimento (25/01/2027). |
 | CKV2_AWS_34 | Parameter Store String é configuração não secreta revisada. Credenciais seguem em Secrets Manager; Terraform não cria secret versions. |
 | CKV2_AWS_57 | Rotação sintética manual é observada pelo consumidor; Lambda paga de rotação não integra o baseline. Testes locais cobrem atualização/rejeição; prova AWS permanece obrigatória. |
 | CKV2_AWS_62 | Notificar cada objeto não é requisito do PRD. State/auditoria têm access logs, backup tem checksum/frescor; sinks possuem policy de origem estrita. |

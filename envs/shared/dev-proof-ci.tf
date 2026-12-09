@@ -19,7 +19,7 @@ variable "dev_proof_ci" {
 
 locals {
   dev_proof_ci_enabled = var.provision_enabled && var.dev_proof_ci != null
-  dev_proof_ci_repositories = [for name in ["api", "workers", "frontend"] :
+  dev_proof_ci_repositories = [for name in ["api", "workers", "frontend", "dev-postgres", "dev-caddy"] :
     "arn:aws:ecr:sa-east-1:${var.account_id}:repository/chico-${name}"
   ]
   dev_proof_ci_policies = local.dev_proof_ci_enabled ? {
