@@ -60,7 +60,7 @@ run "proof_ci_exact_build_and_status_grants" {
   assert {
     condition = jsondecode(aws_iam_policy.dev_proof_ci["build"].policy) == jsondecode(jsonencode({ Version = "2012-10-17", Statement = [
       { Effect = "Allow", Action = ["ecr:GetAuthorizationToken"], Resource = "*" },
-      { Effect = "Allow", Action = ["ecr:BatchCheckLayerAvailability", "ecr:InitiateLayerUpload", "ecr:UploadLayerPart", "ecr:CompleteLayerUpload", "ecr:PutImage", "ecr:BatchGetImage", "ecr:DescribeImages", "ecr:DescribeRepositories", "ecr:DescribeImageScanFindings"], Resource = [for name in ["api", "workers", "frontend"] : "arn:aws:ecr:sa-east-1:123456789012:repository/chico-${name}"] },
+      { Effect = "Allow", Action = ["ecr:BatchCheckLayerAvailability", "ecr:InitiateLayerUpload", "ecr:UploadLayerPart", "ecr:CompleteLayerUpload", "ecr:PutImage", "ecr:BatchGetImage", "ecr:DescribeImages", "ecr:DescribeRepositories", "ecr:DescribeImageScanFindings"], Resource = [for name in ["api", "workers", "frontend", "dev-postgres", "dev-caddy"] : "arn:aws:ecr:sa-east-1:123456789012:repository/chico-${name}"] },
       { Effect = "Allow", Action = ["ecr:GetRegistryScanningConfiguration"], Resource = "*" }
     ] }))
     error_message = "Build must equal the reviewed ECR-only candidate, including the two unavoidable global metadata/token actions."

@@ -1,4 +1,8 @@
-locals { repositories = toset(["chico-api", "chico-workers", "chico-frontend"]) }
+locals {
+  # chico-dev-* guardam só as imagens de infraestrutura da fixture Dev (Postgres e Caddy),
+  # sempre por digest revisado; ficam fora dos repositórios da aplicação.
+  repositories = toset(["chico-api", "chico-workers", "chico-frontend", "chico-dev-postgres", "chico-dev-caddy"])
+}
 variable "untagged_expiration_enabled" {
   description = "Enable only after preview/review of active, rollback and multiarch digests; phase 1 leaves cleanup off."
   type        = bool
