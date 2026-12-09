@@ -7,12 +7,18 @@ on:
         options: [all, postgres]
         default: all
         description: Disposable maintenance scope; never host promotion
+      publish:
+        type: boolean
+        default: false
+        description: Depois do scan, enviar ao ECR as mesmas imagens escaneadas (chico-dev-postgres/caddy); nunca promove ao host
   pull_request:
     paths:
       - .github/workflows/fixture-image-maintenance.yml
       - fixtures/dev/image-maintenance/**
       - scripts/verify-fixture-maintenance-scan.py
       - tests/fixture-maintenance-scan.test.py
+      - scripts/verify-fixture-publication.py
+      - tests/fixture-publication.test.py
 permissions:
   contents: read
 concurrency:
@@ -35,7 +41,9 @@ jobs:
       - name: Test scan refusal and shell syntax without credentials
         run: |
           python3 tests/fixture-maintenance-scan.test.py
+          python3 tests/fixture-publication.test.py
           bash -n fixtures/dev/image-maintenance/review.sh
+          bash -n fixtures/dev/image-maintenance/publish.sh
       - name: Verify current main and governance
         env:
           GH_TOKEN: ${{ secrets.GH_GOVERNANCE_READ_TOKEN }}
@@ -52,6 +60,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -70,6 +79,21 @@ jobs:
         env:
           CHICO_MAINTENANCE_IMAGES: ${{ inputs.images }}
         run: bash fixtures/dev/image-maintenance/review.sh
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        if: inputs.publish
+        with:
+          role-to-assume: ${{ vars.BUILD_ROLE_ARN }}
+          role-session-name: fixture-publish-${{ github.run_id }}
+          aws-region: sa-east-1
+          allowed-account-ids: '306915830875'
+          unset-current-credentials: true
+      - name: Publish the exact scanned images and verify the published manifest
+        if: inputs.publish
+        env:
+          CHICO_SYNTHETIC_ONLY: 'true'
+          AWS_ACCOUNT_ID: '306915830875'
+          CHICO_MAINTENANCE_IMAGES: ${{ inputs.images }}
+        run: bash fixtures/dev/image-maintenance/publish.sh
       - name: Preserve only package and synthetic build evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -94,7 +118,9 @@ jobs:
       - name: Unit and syntax boundaries
         run: |
           python tests/fixture-maintenance-scan.test.py
+          python tests/fixture-publication.test.py
           bash -n fixtures/dev/image-maintenance/review.sh
+          bash -n fixtures/dev/image-maintenance/publish.sh
       - name: Native PostgreSQL maintenance without AWS
         env:
           CHICO_MAINTENANCE_IMAGES: postgres

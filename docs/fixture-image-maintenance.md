@@ -48,3 +48,11 @@ Também seguem listados, sem exceção formal: o UNKNOWN GO-2026-5932 (`golang.o
 - **Escopo:** vale somente para estes dois CVEs nestas versões, na fixture sintética. Não aprova a imagem para dados reais, para a base restaurada, nem substitui os gates de publicação e instalação. Não há VEX, lista de ignorados nem alteração de severidade: o scan bruto continua registrando os achados.
 - **Evidência:** artefatos das três execuções arquivados em pasta privada; os JSONs de scan listam CVEs não corrigidos e não entram no repositório público.
 - **Aprovação:** exceção solicitada na sessão de 08/12/2026. A aprovação final é do Felipe, titular da conta AWS, e continua pendente; `hostPullApproved` permanece `false` até lá.
+
+## Publicação no ECR (`publish=true`)
+
+O dispatch manual na `main` aceita `publish`. Com `false` (padrão) nada muda: sem AWS, `imagesPublished: false`. Com `true`, depois que `review.sh` termina com os scans aprovados, o mesmo job assume `BUILD_ROLE_ARN` (`ci-build-dev`, conta 306915830875) e roda `publish.sh` **no mesmo daemon Docker**, sem reconstruir (o build não é reproduzível).
+
+Por imagem: confere conta, role, scan do registry BASIC e repositório `chico-dev-postgres`/`chico-dev-caddy` IMMUTABLE; envia com a tag `fixture-<commit>` (se a tag já existir, só compara, nunca sobrescreve); baixa o manifest do ECR e exige manifest único cujo config digest seja o image ID escaneado (`scripts/verify-fixture-publication.py`); espera o scan básico do ECR e exige zero CRITICAL. A saída é `publish-summary.json` com repositório, tag e digest. `hostPullApproved` e `fixtureInstalled` continuam `false`: pull no host e aceite do Felipe são passos separados.
+
+Ordem recomendada: `images=postgres` primeiro; o Caddy só depois da aprovação da exceção dos 2 HIGH. Pré-requisito: apply do Shared com os repositórios novos.
