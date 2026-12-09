@@ -127,7 +127,7 @@
     "reviewedAt": "2026-10-27",
     "expiresAt": "2027-01-25",
     "sourceFile": "modules/registry/main.tf",
-    "sourceSha256": "1cfa09d08a66f6a08050e1f408f17f15ff8d3194cd0c3f87a597497571f67f10"
+    "sourceSha256": "5a0a4df891f307c14cce43c359b9379535fe6ba80f4a4fb675c2ea2d4c75ae38"
   },
   {
     "scope": "shared",
@@ -140,7 +140,7 @@
     "reviewedAt": "2026-10-27",
     "expiresAt": "2027-01-25",
     "sourceFile": "modules/registry/main.tf",
-    "sourceSha256": "1cfa09d08a66f6a08050e1f408f17f15ff8d3194cd0c3f87a597497571f67f10"
+    "sourceSha256": "5a0a4df891f307c14cce43c359b9379535fe6ba80f4a4fb675c2ea2d4c75ae38"
   },
   {
     "scope": "shared",
@@ -153,7 +153,33 @@
     "reviewedAt": "2026-10-27",
     "expiresAt": "2027-01-25",
     "sourceFile": "modules/registry/main.tf",
-    "sourceSha256": "1cfa09d08a66f6a08050e1f408f17f15ff8d3194cd0c3f87a597497571f67f10"
+    "sourceSha256": "5a0a4df891f307c14cce43c359b9379535fe6ba80f4a4fb675c2ea2d4c75ae38"
+  },
+  {
+    "scope": "shared",
+    "check": "CKV_AWS_136",
+    "resource": "module.registry.aws_ecr_repository.this[\"chico-dev-postgres\"]",
+    "reason": "ECR usa AES256 em repouso; CMK para registry não é exigência do PRD R06. Repositório exclusivo da imagem de infraestrutura da fixture Dev, publicada só por digest revisado.",
+    "compensatingControl": "Tags imutáveis, imagens por digest, scan obrigatório no fluxo e pull limitado aos três repos. Revisão fase 1: limpeza untagged passa a opt-in; AES256, imutabilidade e scan básico preservados; nenhum digest é excluído por default.",
+    "reference": "docs/contracts/dev-infra-prd.md R01/R05/R06/R07/R08/R09/R10; docs/security-exceptions-review.md",
+    "reviewedBy": "Repository owner review",
+    "reviewedAt": "2026-12-09",
+    "expiresAt": "2027-01-25",
+    "sourceFile": "modules/registry/main.tf",
+    "sourceSha256": "5a0a4df891f307c14cce43c359b9379535fe6ba80f4a4fb675c2ea2d4c75ae38"
+  },
+  {
+    "scope": "shared",
+    "check": "CKV_AWS_136",
+    "resource": "module.registry.aws_ecr_repository.this[\"chico-dev-caddy\"]",
+    "reason": "ECR usa AES256 em repouso; CMK para registry não é exigência do PRD R06. Repositório exclusivo da imagem de infraestrutura da fixture Dev, publicada só por digest revisado.",
+    "compensatingControl": "Tags imutáveis, imagens por digest, scan obrigatório no fluxo e pull limitado aos três repos. Revisão fase 1: limpeza untagged passa a opt-in; AES256, imutabilidade e scan básico preservados; nenhum digest é excluído por default.",
+    "reference": "docs/contracts/dev-infra-prd.md R01/R05/R06/R07/R08/R09/R10; docs/security-exceptions-review.md",
+    "reviewedBy": "Repository owner review",
+    "reviewedAt": "2026-12-09",
+    "expiresAt": "2027-01-25",
+    "sourceFile": "modules/registry/main.tf",
+    "sourceSha256": "5a0a4df891f307c14cce43c359b9379535fe6ba80f4a4fb675c2ea2d4c75ae38"
   },
   {
     "scope": "shared",
