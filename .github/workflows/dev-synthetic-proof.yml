@@ -91,7 +91,7 @@ jobs:
           docker image inspect "$FIXTURE_BASE" > "$RUNNER_TEMP/base-inspect-private.json"
           jq -e 'length == 1 and .[0].Architecture == "arm64" and .[0].Os == "linux" and ((.[0].Config.OnBuild // []) | length == 0)' "$RUNNER_TEMP/base-inspect-private.json" >/dev/null
           docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint /bin/sh "$FIXTURE_BASE" -c 'test "$(uname -m)" = aarch64'
-      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ steps.release.outputs.role_arn }}
           role-session-name: dev-proof-${{ github.run_id }}
