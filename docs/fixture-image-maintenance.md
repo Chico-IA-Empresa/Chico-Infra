@@ -56,3 +56,7 @@ O dispatch manual na `main` aceita `publish`. Com `false` (padrão) nada muda: s
 Por imagem: confere conta, role, scan do registry BASIC e repositório `chico-dev-postgres`/`chico-dev-caddy` IMMUTABLE; envia com a tag `fixture-<commit>` (se a tag já existir, só compara, nunca sobrescreve); baixa o manifest do ECR e exige manifest único cujo config digest seja o image ID escaneado (`scripts/verify-fixture-publication.py`); espera o scan básico do ECR e exige zero CRITICAL. A saída é `publish-summary.json` com repositório, tag e digest. `hostPullApproved` e `fixtureInstalled` continuam `false`: pull no host e aceite do Felipe são passos separados.
 
 Ordem recomendada: `images=postgres` primeiro; o Caddy só depois da aprovação da exceção dos 2 HIGH. Pré-requisito: apply do Shared com os repositórios novos.
+
+## Revisão de 11/12/2026: Caddy recompilado e zlib 1.4
+
+O run 48880830292 reprovou o Caddy no scan do ECR: CVE-2026-4738 (zlib) é MEDIUM no Trivy e CRITICAL no scan básico do ECR, e o Trivy passou a listar 3 HIGH no binário (go-jose v3 sem correção, klauspost/compress v1.20.1 e x/net v0.60.0). Correção: `zlib=1.4-r0` e binário do Caddy 2.11.9 recompilado no `review.sh` a partir do commit `0d98caea` (tarball com SHA256 fixado), com `compress` v1.20.2 e `x/net` v0.62.0, `go mod verify` e `go.mod`/`go.sum` na evidência. O verificador exige `--require-caddy-rebuild`. O go-jose v3 continua sob a exceção até 25/01/2027. A imagem reprovada (`fixture-10234d20…`) permanece no ECR como evidência e não deve ser usada.

@@ -107,6 +107,27 @@ class ScanGateTests(unittest.TestCase):
             self.assertEqual(json.loads((evidence / 'progress.jsonl').read_text()),
                              {'image': 'postgres', 'stage': 'gosu-user-drop'})
 
+    def caddy_report(self, zlib='1.4-r0', compress='v1.20.2', net='v0.62.0'):
+        report = self.report()
+        report['Results'][1]['Packages'].append({'Name': 'zlib', 'Version': zlib})
+        report['Results'].append({'Target': 'usr/bin/caddy', 'Type': 'gobinary',
+                                  'Packages': [{'Name': 'github.com/klauspost/compress', 'Version': compress},
+                                               {'Name': 'golang.org/x/net', 'Version': net}]})
+        return report
+
+    def test_rebuilt_caddy_inventory_passes(self):
+        self.assertEqual(scan.verify(self.caddy_report(), require_caddy_rebuild=True)['critical'], 0)
+
+    def test_old_zlib_or_modules_or_missing_binary_refused(self):
+        for kwargs in ({'zlib': '1.3.2-r1'}, {'compress': 'v1.20.1'}, {'net': 'v0.60.0'}):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    scan.verify(self.caddy_report(**kwargs), require_caddy_rebuild=True)
+        report = self.caddy_report()
+        report['Results'].pop()
+        with self.assertRaises(ValueError):
+            scan.verify(report, require_caddy_rebuild=True)
+
 
 if __name__ == '__main__':
     unittest.main()
