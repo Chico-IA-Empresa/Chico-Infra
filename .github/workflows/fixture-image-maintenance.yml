@@ -4,7 +4,7 @@ on:
     inputs:
       images:
         type: choice
-        options: [all, postgres]
+        options: [all, postgres, caddy]
         default: all
         description: Disposable maintenance scope; never host promotion
       publish:
