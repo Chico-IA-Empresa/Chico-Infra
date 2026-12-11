@@ -13,6 +13,7 @@ test -f "$task_evidence/summary.json"
 jq -e '.scansPassed == true and .nativeArm64 == true' "$task_evidence/summary.json" >/dev/null
 case "${CHICO_MAINTENANCE_IMAGES:-all}" in
   postgres) task_images=(postgres) ;;
+  caddy) task_images=(caddy) ;;
   all) task_images=(postgres caddy) ;;
   *) printf 'Unsupported maintenance selection\n' >&2; exit 1 ;;
 esac

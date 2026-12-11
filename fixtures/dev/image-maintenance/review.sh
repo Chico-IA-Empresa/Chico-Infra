@@ -57,6 +57,7 @@ tar -xzf "$task_work/trivy.tar.gz" -C "$task_work/trivy" trivy
 task_all_scans_passed=true
 case "${CHICO_MAINTENANCE_IMAGES:-all}" in
   postgres) task_images=(postgres) ;;
+  caddy) task_images=(caddy) ;;
   all) task_images=(postgres caddy) ;;
   *) printf 'Unsupported maintenance selection\n' >&2; exit 1 ;;
 esac
