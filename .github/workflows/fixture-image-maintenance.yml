@@ -121,9 +121,9 @@ jobs:
           python tests/fixture-publication.test.py
           bash -n fixtures/dev/image-maintenance/review.sh
           bash -n fixtures/dev/image-maintenance/publish.sh
-      - name: Native PostgreSQL maintenance without AWS
+      - name: Native PostgreSQL and Caddy maintenance without AWS
         env:
-          CHICO_MAINTENANCE_IMAGES: postgres
+          CHICO_MAINTENANCE_IMAGES: all
         run: |
           for task_key in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_WEB_IDENTITY_TOKEN_FILE AWS_CONTAINER_CREDENTIALS_FULL_URI AWS_CONTAINER_CREDENTIALS_RELATIVE_URI; do
             test -z "${!task_key:-}"

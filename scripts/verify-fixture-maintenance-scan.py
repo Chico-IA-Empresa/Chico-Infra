@@ -3,7 +3,7 @@ import json
 import sys
 
 
-def verify(report, require_gosu=False, require_brotli=False):
+def verify(report, require_gosu=False, require_brotli=False, require_caddy_rebuild=False):
     if report.get('SchemaVersion') != 2 or not report.get('Results'):
         raise ValueError('Unknown scan report')
     if not report.get('Metadata', {}).get('OS', {}).get('Family'):
@@ -30,6 +30,18 @@ def verify(report, require_gosu=False, require_brotli=False):
         if not any(p.get('Name') == 'brotli-libs' and p.get('Version') == '1.2.1-r0'
                    for p in packages):
             raise ValueError('Pinned Brotli package inventory missing')
+    if require_caddy_rebuild:
+        packages = [p for r in report['Results'] if r.get('Class') == 'os-pkgs' for p in r.get('Packages', [])]
+        if not any(p.get('Name') == 'zlib' and p.get('Version') == '1.4-r0' for p in packages):
+            raise ValueError('Pinned zlib package inventory missing')
+        caddy = [r for r in report['Results'] if r.get('Type') == 'gobinary'
+                 and r.get('Target', '').lstrip('/').endswith('usr/bin/caddy')]
+        if len(caddy) != 1:
+            raise ValueError('Rebuilt Caddy inventory missing')
+        wanted = {'github.com/klauspost/compress': 'v1.20.2', 'golang.org/x/net': 'v0.62.0'}
+        for name, version in wanted.items():
+            if not any(p.get('Name') == name and p.get('Version') == version for p in caddy[0].get('Packages', [])):
+                raise ValueError('Rebuilt Caddy module inventory missing')
     counts = {}
     for v in vulnerabilities:
         severity = v.get('Severity', 'UNKNOWN')
@@ -42,7 +54,8 @@ if __name__ == '__main__':
     try:
         print(json.dumps(verify(json.load(open(sys.argv[1], encoding='utf-8')),
                                 require_gosu='--require-gosu' in sys.argv[2:],
-                                require_brotli='--require-brotli' in sys.argv[2:])))
+                                require_brotli='--require-brotli' in sys.argv[2:],
+                                require_caddy_rebuild='--require-caddy-rebuild' in sys.argv[2:])))
     except (ValueError, KeyError, OSError, IndexError, TypeError):
         print('Image maintenance scan refused; inspect the package-only evidence', file=sys.stderr)
         raise SystemExit(1)

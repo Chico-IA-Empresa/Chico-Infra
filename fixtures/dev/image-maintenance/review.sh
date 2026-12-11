@@ -61,6 +61,26 @@ case "${CHICO_MAINTENANCE_IMAGES:-all}" in
   all) task_images=(postgres caddy) ;;
   *) printf 'Unsupported maintenance selection\n' >&2; exit 1 ;;
 esac
+if [[ " ${task_images[*]} " == *" caddy "* ]]; then
+  stage_event caddy source
+  mkdir -m 0700 "$task_work/caddy"
+  curl --fail --location --retry 3 --proto '=https' --tlsv1.2 https://codeload.github.com/caddyserver/caddy/tar.gz/0d98caea58f794f88e709b1bef2880996a471bca -o "$task_work/caddy.tar.gz"
+  echo "7b8de20699ec38a43c97d70dd5347ed8e19d3db96d0c9d76ded020f018cb6e5e  $task_work/caddy.tar.gz" | sha256sum -c -
+  tar -xzf "$task_work/caddy.tar.gz" --strip-components=1 -C "$task_work/caddy"
+  stage_event caddy module-maintenance
+  unset GOPRIVATE GONOSUMDB GONOPROXY
+  (cd "$task_work/caddy" && "$task_work/go/bin/go" get github.com/klauspost/compress@v1.20.2 golang.org/x/net@v0.62.0)
+  test "$(cd "$task_work/caddy" && "$task_work/go/bin/go" list -m -f '{{.Version}}' github.com/klauspost/compress)" = v1.20.2
+  test "$(cd "$task_work/caddy" && "$task_work/go/bin/go" list -m -f '{{.Version}}' golang.org/x/net)" = v0.62.0
+  (cd "$task_work/caddy" && "$task_work/go/bin/go" mod verify) > "$task_evidence/caddy-module-verification.txt"
+  (cd "$task_work/caddy" && "$task_work/go/bin/go" list -m -json all) > "$task_evidence/caddy-modules.json"
+  cp "$task_work/caddy/go.mod" "$task_evidence/caddy-go.mod"
+  cp "$task_work/caddy/go.sum" "$task_evidence/caddy-go.sum"
+  stage_event caddy binary-build
+  (cd "$task_work/caddy/cmd/caddy" && "$task_work/go/bin/go" build -mod=readonly -trimpath -ldflags '-s -w -X github.com/caddyserver/caddy/v2.CustomVersion=v2.11.9' -o "$task_work/context/caddy-arm64" .)
+  "$task_work/go/bin/go" version -m "$task_work/context/caddy-arm64" > "$task_evidence/caddy-build-info.txt"
+  sha256sum "$task_work/context/caddy-arm64" > "$task_evidence/caddy-binary.sha256"
+fi
 for task_name in "${task_images[@]}"; do
   task_image="chico-fixture-maintenance-$task_name:$GITHUB_SHA"
   stage_event "$task_name" build
@@ -84,7 +104,7 @@ for task_name in "${task_images[@]}"; do
     stage_event "$task_name" gosu-user-drop
     docker run --rm --network none --entrypoint gosu "$task_image" nobody true
   else
-    if ! python3 "$task_root/scripts/verify-fixture-maintenance-scan.py" "$task_evidence/$task_name-scan.json" --require-brotli > "$task_evidence/$task_name-scan-summary.json"; then
+    if ! python3 "$task_root/scripts/verify-fixture-maintenance-scan.py" "$task_evidence/$task_name-scan.json" --require-brotli --require-caddy-rebuild > "$task_evidence/$task_name-scan-summary.json"; then
       task_all_scans_passed=false
       continue
     fi
@@ -93,6 +113,7 @@ for task_name in "${task_images[@]}"; do
     test ! -s "$task_evidence/caddy-file-capabilities.txt"
     stage_event "$task_name" caddy-version
     docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint caddy "$task_image" version > "$task_evidence/caddy-version.txt"
+    grep -q '^v2\.11\.9' "$task_evidence/caddy-version.txt"
   fi
 done
 stage_event setup completion-check
