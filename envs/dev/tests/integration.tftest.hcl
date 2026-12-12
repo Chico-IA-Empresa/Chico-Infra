@@ -60,6 +60,11 @@ run "host_integration" {
     alarm_topic_arn                = "arn:aws:sns:sa-east-1:123456789012:chico-dev-synthetic"
     compose_sha256                 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     repository_arns                = ["arn:aws:ecr:sa-east-1:123456789012:repository/chico-api", "arn:aws:ecr:sa-east-1:123456789012:repository/chico-workers", "arn:aws:ecr:sa-east-1:123456789012:repository/chico-frontend"]
+    fixture_repository_arns        = ["arn:aws:ecr:sa-east-1:123456789012:repository/chico-dev-postgres", "arn:aws:ecr:sa-east-1:123456789012:repository/chico-dev-caddy"]
+  }
+  assert {
+    condition     = strcontains(aws_iam_role_policy.pull[0].policy, "chico-dev-postgres") && strcontains(aws_iam_role_policy.pull[0].policy, "chico-dev-caddy") && strcontains(aws_iam_role_policy.pull[0].policy, "chico-api")
+    error_message = "Host puxa as imagens da fixture além dos três repositórios da aplicação."
   }
   assert {
     condition     = length(module.backup_access_logs) == 1 && output.database_backup.prefix == "dev/database/" && output.database_backup.retention_days == 14 && length(aws_s3_bucket_lifecycle_configuration.backup[0].rule) == 2 && !strcontains(aws_iam_role_policy.backup[0].policy, "chico-backup") && !strcontains(aws_iam_role_policy.backup[0].policy, "s3:DeleteObject")
@@ -116,4 +121,9 @@ run "reject_foreign_registry" {
   command = plan
   variables { repository_arns = ["arn:aws:ecr:sa-east-1:999999999999:repository/chico-api"] }
   expect_failures = [var.repository_arns]
+}
+run "reject_foreign_fixture_repository" {
+  command = plan
+  variables { fixture_repository_arns = ["arn:aws:ecr:sa-east-1:123456789012:repository/chico-api-extra"] }
+  expect_failures = [var.fixture_repository_arns]
 }
