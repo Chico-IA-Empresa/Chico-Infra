@@ -1,4 +1,5 @@
 # All images are supplied by reviewed ARM64 digest. No business application.
+# static serves with caddy file-server, so STATIC_IMAGE can reuse the reviewed Caddy digest (it has no httpd).
 name: chico-dev-fixture
 services:
   postgres:
@@ -19,7 +20,7 @@ services:
     restart: unless-stopped
   static:
     image: ${STATIC_IMAGE:?pinned static ARM64 image digest required}
-    command: [sh, -c, 'mkdir -p /www && printf "chico-dev-synthetic\n" > /www/index.html && exec httpd -f -p 8080 -h /www']
+    command: [sh, -c, 'mkdir -p /www && printf "chico-dev-synthetic\n" > /www/index.html && exec caddy file-server --listen :8080 --root /www']
     read_only: true
     tmpfs: [/www]
     cap_drop: [ALL]
