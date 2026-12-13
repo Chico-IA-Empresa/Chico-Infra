@@ -10,6 +10,15 @@ variable "repository_arns" {
     error_message = "Somente os três repos compartilhados na conta aprovada."
   }
 }
+variable "fixture_repository_arns" {
+  description = "Repositórios das imagens da fixture Dev (Postgres e Caddy), só pull pelo host; vazio mantém o comportamento anterior."
+  type        = set(string)
+  default     = []
+  validation {
+    condition     = alltrue([for a in var.fixture_repository_arns : can(regex("^arn:aws:ecr:sa-east-1:${var.account_id}:repository/chico-dev-(postgres|caddy)$", a))])
+    error_message = "Somente chico-dev-postgres e chico-dev-caddy na conta aprovada."
+  }
+}
 resource "aws_iam_role" "runtime" {
   count                = local.host_enabled ? 1 : 0
   name                 = "chico-dev-runtime"
@@ -69,7 +78,7 @@ resource "aws_iam_role_policy" "pull" {
   role  = aws_iam_role.runtime[0].id
   policy = jsonencode({ Version = "2012-10-17", Statement = [
     { Effect = "Allow", Action = ["ecr:GetAuthorizationToken"], Resource = "*" },
-    { Effect = "Allow", Action = ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability"], Resource = sort(tolist(var.repository_arns)) }
+    { Effect = "Allow", Action = ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability"], Resource = sort(tolist(setunion(var.repository_arns, var.fixture_repository_arns))) }
   ] })
 }
 variable "permissions_boundary_arns" {

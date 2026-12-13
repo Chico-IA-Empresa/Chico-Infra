@@ -5,12 +5,13 @@ variable "db_probe_enabled" {
   default = false
 }
 variable "db_probe" {
-  description = "Reviewed inputs; secret_arns is explicit: the read-only probe role secret, plus the RDS master only in the one-time bootstrap window."
+  description = "Reviewed inputs; key_arn is the existing Prod data key, explicit so the probe never depends on (or drags into its plan) the recovery foundation; secret_arns is explicit: the read-only probe role secret, plus the RDS master only in the one-time bootstrap window."
   type = object({
     ami_id         = string
     not_before_utc = string
     expires_at_utc = string
     secret_arns    = set(string)
+    key_arn        = string
   })
   default = null
 }
@@ -35,7 +36,7 @@ module "db_probe" {
   vpc_id                = module.network[0].vpc_id
   subnet_id             = module.network[0].public_subnet_ids[0]
   rds_security_group_id = module.network[0].security_group_ids["rds"]
-  key_arn               = local.effective_data_key_arn
+  key_arn               = var.db_probe.key_arn
   secret_arns           = var.db_probe.secret_arns
   not_before_utc        = var.db_probe.not_before_utc
   expires_at_utc        = var.db_probe.expires_at_utc
