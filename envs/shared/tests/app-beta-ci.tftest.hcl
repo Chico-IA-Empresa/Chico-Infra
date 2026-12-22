@@ -25,6 +25,10 @@ variables {
     ci-publish-beta-bonus-uat = { scope = "uat", repository = "Chico-IA-Empresa/Bonus-Score", environment = "beta-uat", writable_state = false, state_access = false }
     ci-publish-beta-cash-uat  = { scope = "uat", repository = "Chico-IA-Empresa/Score-cash", environment = "beta-uat", writable_state = false, state_access = false }
   }
+  verified_oidc_subjects = {
+    ci-publish-beta-bonus-uat = "repo:Chico-IA-Empresa@261416008/Bonus-Score@1439048192:environment:beta-uat"
+    ci-publish-beta-cash-uat  = "repo:Chico-IA-Empresa@261416008/Score-cash@1416890829:environment:beta-uat"
+  }
   credit_approval = { account_id = "123456789012", evidence_reference = "synthetic-mock-only", reviewed_on = "2026-01-01", expires_on = "2099-01-01", all_charges_covered = true, shutdown_reserve_confirmed = true }
 }
 
@@ -65,7 +69,7 @@ run "app_beta_exact_grants" {
     error_message = "Só o bucket e a distribuição do próprio site; o outro app, state, SSM, ECS e ECR ficam fora."
   }
   assert {
-    condition     = output.app_beta_ci_review.sites["cash"].subject == "repo:Chico-IA-Empresa/Score-cash:environment:beta-uat" && !output.app_beta_ci_review.state_access
+    condition     = output.app_beta_ci_review.sites["cash"].subject == "repo:Chico-IA-Empresa@261416008/Score-cash@1416890829:environment:beta-uat" && !output.app_beta_ci_review.state_access
     error_message = "Subject exato do Environment beta-uat do Score-cash."
   }
 }
@@ -103,4 +107,27 @@ run "app_beta_rejects_missing_distribution" {
     app_beta_ci       = { review_reference = "synthetic-only", distribution_ids = { bonus = "E1AAAAAAAAAAAA" } }
   }
   expect_failures = [var.app_beta_ci]
+}
+
+run "app_beta_rejects_missing_immutable_subject" {
+  command = plan
+  variables {
+    provision_enabled      = true
+    app_beta_ci            = { review_reference = "synthetic-only", distribution_ids = { bonus = "E1AAAAAAAAAAAA", cash = "E2BBBBBBBBBBBB" } }
+    verified_oidc_subjects = {}
+  }
+  expect_failures = [aws_iam_policy.app_beta_ci["bonus"], aws_iam_policy.app_beta_ci["cash"]]
+}
+
+run "app_beta_rejects_foreign_custom_subject" {
+  command = plan
+  variables {
+    provision_enabled = true
+    app_beta_ci       = { review_reference = "synthetic-only", distribution_ids = { bonus = "E1AAAAAAAAAAAA", cash = "E2BBBBBBBBBBBB" } }
+    verified_oidc_subjects = {
+      ci-publish-beta-bonus-uat = "repo:Chico-IA-Empresa@261416008/Bonus-Score@1439048192:ref:refs/heads/main"
+      ci-publish-beta-cash-uat  = "repo:Chico-IA-Empresa@261416008/Score-cash@1416890829:environment:beta-uat"
+    }
+  }
+  expect_failures = [aws_iam_policy.app_beta_ci["bonus"]]
 }

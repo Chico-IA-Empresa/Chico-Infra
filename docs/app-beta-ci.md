@@ -27,10 +27,21 @@ ci-publish-beta-cash-uat = {
 }
 ```
 
+Os dois repositórios usam **subject imutável** do GitHub (ids numéricos). Confira o
+valor em `gh api repos/<org>/<repo>/actions/oidc/customization/sub` e repita o subject
+exato em `verified_oidc_subjects` (o `.tf` recusa qualquer outro):
+
+```hcl
+verified_oidc_subjects = {
+  ci-publish-beta-bonus-uat = "repo:Chico-IA-Empresa@261416008/Bonus-Score@1439048192:environment:beta-uat"
+  ci-publish-beta-cash-uat  = "repo:Chico-IA-Empresa@261416008/Score-cash@1416890829:environment:beta-uat"
+}
+```
+
 Delta esperado: seis criações (2 roles, 2 policies, 2 attachments). A precondition
 recusa outro repositório, outro Environment, scope diferente de `uat`, acesso a
 state e subject customizado divergente de
-`repo:<repositório>:environment:beta-uat`. Saída para conferir:
+o subject imutável acima. Saída para conferir:
 `app_beta_ci_review` (role_arn, bucket e distribution_id de cada site).
 
 ## Do lado de cada app (Bonus-Score e Score-cash)

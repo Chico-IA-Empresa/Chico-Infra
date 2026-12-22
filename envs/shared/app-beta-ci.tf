@@ -3,6 +3,9 @@
 # uma só escreve no bucket do próprio site e só invalida a própria distribuição.
 # Não há state, SSM, ECS, ECR nem segredos. Este root concede a policy; module.oidc
 # cria a role com trust exato no Environment beta-uat do repositório do app.
+# Bonus-Score e Score-cash usam subject IMUTÁVEL do GitHub (ids numéricos de org e
+# repositório, imune a renomear/recriar o repo): o subject exato fica fixo aqui e
+# precisa ser repetido em verified_oidc_subjects (revisão explícita do valor).
 variable "app_beta_ci" {
   description = "Null deixa as policies ausentes. As roles vêm dos bindings ci-publish-beta-bonus-uat e ci-publish-beta-cash-uat em oidc_bindings. distribution_ids = id da distribuição CloudFront de cada site (output app_sites do env uat)."
   type = object({
@@ -24,8 +27,14 @@ variable "app_beta_ci" {
 locals {
   app_beta_ci_enabled = var.provision_enabled && var.app_beta_ci != null
   app_beta_ci_sites = {
-    bonus = { role = "ci-publish-beta-bonus-uat", repository = "Chico-IA-Empresa/Bonus-Score" }
-    cash  = { role = "ci-publish-beta-cash-uat", repository = "Chico-IA-Empresa/Score-cash" }
+    bonus = {
+      role    = "ci-publish-beta-bonus-uat", repository = "Chico-IA-Empresa/Bonus-Score"
+      subject = "repo:Chico-IA-Empresa@261416008/Bonus-Score@1439048192:environment:beta-uat"
+    }
+    cash = {
+      role    = "ci-publish-beta-cash-uat", repository = "Chico-IA-Empresa/Score-cash"
+      subject = "repo:Chico-IA-Empresa@261416008/Score-cash@1416890829:environment:beta-uat"
+    }
   }
   app_beta_ci_environment = "beta-uat"
 }
@@ -47,9 +56,9 @@ resource "aws_iam_policy" "app_beta_ci" {
         var.oidc_bindings[each.value.role].environment == local.app_beta_ci_environment &&
         !var.oidc_bindings[each.value.role].writable_state &&
         !var.oidc_bindings[each.value.role].state_access &&
-        lookup(var.verified_oidc_subjects, each.value.role, "repo:${each.value.repository}:environment:${local.app_beta_ci_environment}") == "repo:${each.value.repository}:environment:${local.app_beta_ci_environment}",
+        lookup(var.verified_oidc_subjects, each.value.role, "repo:${each.value.repository}:environment:${local.app_beta_ci_environment}") == each.value.subject,
       false)
-      error_message = "ci-publish-beta-*-uat exige o repositório do app, Environment beta-uat, scope uat e nenhum acesso a state. Subject customizado precisa de delta revisado."
+      error_message = "ci-publish-beta-*-uat exige o repositório do app, Environment beta-uat, scope uat, nenhum acesso a state e o subject imutável exato em verified_oidc_subjects."
     }
   }
   depends_on = [module.funding]
@@ -67,7 +76,7 @@ output "app_beta_ci_review" {
     review_reference = var.app_beta_ci.review_reference
     sites = { for k, v in local.app_beta_ci_sites : k => {
       role_arn        = lookup(module.oidc[0].roles, v.role, null)
-      subject         = "repo:${v.repository}:environment:${local.app_beta_ci_environment}"
+      subject         = v.subject
       bucket          = "chico-uat-site-${k}-${var.account_id}"
       distribution_id = var.app_beta_ci.distribution_ids[k]
     } }
