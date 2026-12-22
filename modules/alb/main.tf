@@ -56,6 +56,11 @@ variable "alarm_topic_arns" {
   type    = list(string)
   default = []
 }
+variable "elb_5xx_threshold" {
+  description = "Respostas 502/503/504 do próprio balanceador em 1 min que contam como violação (sem alvo saudável, não é erro da aplicação)."
+  type        = number
+  default     = 5
+}
 variable "target_5xx_threshold" {
   description = "Respostas 5xx do target em 5 min que reprovam a versão (rollback do blue-green)."
   type        = number
@@ -281,6 +286,27 @@ resource "aws_cloudwatch_metric_alarm" "target_5xx" {
   evaluation_periods  = 1
   threshold           = var.target_5xx_threshold
   comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = var.alarm_topic_arns
+  ok_actions          = var.alarm_topic_arns
+}
+
+# O balanceador responde 502/503/504 ele mesmo quando NÃO há alvo saudável (ex.:
+# banco fora do ar derruba o /health/ready). Esse erro não passa pelos alarmes de
+# target_5xx, que só contam o que a aplicação devolveu. Nasceu à mão em 2026-12-17,
+# depois da queda do RDS database-1; agora é código (import em envs/prod).
+resource "aws_cloudwatch_metric_alarm" "elb_5xx" {
+  alarm_name          = "${local.name}-alb-elb-5xx"
+  alarm_description   = "API/site sem alvo saudável: o balanceador devolveu 502/503/504 (mais de ${var.elb_5xx_threshold} em 2 de 3 minutos)."
+  namespace           = "AWS/ApplicationELB"
+  metric_name         = "HTTPCode_ELB_5XX_Count"
+  dimensions          = { LoadBalancer = aws_lb.this.arn_suffix }
+  statistic           = "Sum"
+  period              = 60
+  evaluation_periods  = 3
+  datapoints_to_alarm = 2
+  threshold           = var.elb_5xx_threshold
+  comparison_operator = "GreaterThanThreshold"
   treat_missing_data  = "notBreaching"
   alarm_actions       = var.alarm_topic_arns
   ok_actions          = var.alarm_topic_arns

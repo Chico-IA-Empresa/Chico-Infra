@@ -118,3 +118,10 @@ run "reject_dev" {
   variables { env = "dev" }
   expect_failures = [var.env]
 }
+run "elb_5xx_alarm_covers_loadbalancer_errors" {
+  command = plan
+  assert {
+    condition     = aws_cloudwatch_metric_alarm.elb_5xx.alarm_name == "chico-uat-alb-elb-5xx" && aws_cloudwatch_metric_alarm.elb_5xx.metric_name == "HTTPCode_ELB_5XX_Count" && aws_cloudwatch_metric_alarm.elb_5xx.period == 60 && aws_cloudwatch_metric_alarm.elb_5xx.evaluation_periods == 3 && aws_cloudwatch_metric_alarm.elb_5xx.datapoints_to_alarm == 2 && aws_cloudwatch_metric_alarm.elb_5xx.threshold == 5
+    error_message = "Alarme do próprio balanceador (502/503/504): mais de 5 em 2 de 3 minutos, sem dado = não viola."
+  }
+}
