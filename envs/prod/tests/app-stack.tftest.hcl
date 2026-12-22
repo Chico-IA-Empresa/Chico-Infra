@@ -48,18 +48,20 @@ run "configuration_uses_the_stack_secrets_key" {
 run "network_reaches_api_and_workers" {
   command = plan
   variables {
-    provision_enabled   = true
-    api_enabled         = true
-    workers_enabled     = true
-    credit_approval     = { account_id = "123456789012", evidence_reference = "test-only", reviewed_on = "2026-01-01", expires_on = "2099-01-01", all_charges_covered = true, shutdown_reserve_confirmed = true }
-    api_certificate_arn = "arn:aws:acm:sa-east-1:123456789012:certificate/test-only"
-    api_host_names      = ["api.prod.example.com"]
-    web_host_names      = ["prod.example.com"]
-    api_image           = "123456789012.dkr.ecr.sa-east-1.amazonaws.com/chico-api@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-    frontend_image      = "123456789012.dkr.ecr.sa-east-1.amazonaws.com/chico-frontend@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-    api_logs_key_arn    = "arn:aws:kms:sa-east-1:123456789012:key/test-only"
-    workers_image       = "123456789012.dkr.ecr.sa-east-1.amazonaws.com/chico-workers@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-    workers_ami_id      = "ami-0123456789abcdef0"
+    provision_enabled = true
+    api_enabled       = true
+    workers_enabled   = true
+    # Import não roda em provider mock.
+    import_elb_5xx_alarm = false
+    credit_approval      = { account_id = "123456789012", evidence_reference = "test-only", reviewed_on = "2026-01-01", expires_on = "2099-01-01", all_charges_covered = true, shutdown_reserve_confirmed = true }
+    api_certificate_arn  = "arn:aws:acm:sa-east-1:123456789012:certificate/test-only"
+    api_host_names       = ["api.prod.example.com"]
+    web_host_names       = ["prod.example.com"]
+    api_image            = "123456789012.dkr.ecr.sa-east-1.amazonaws.com/chico-api@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    frontend_image       = "123456789012.dkr.ecr.sa-east-1.amazonaws.com/chico-frontend@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    api_logs_key_arn     = "arn:aws:kms:sa-east-1:123456789012:key/test-only"
+    workers_image        = "123456789012.dkr.ecr.sa-east-1.amazonaws.com/chico-workers@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    workers_ami_id       = "ami-0123456789abcdef0"
   }
   # O plano sem erro é a prova: rede (subnets, SGs) e segredos do root chegam
   # ao ALB, ao web-service, à migration, aos workers e aos schedules.
